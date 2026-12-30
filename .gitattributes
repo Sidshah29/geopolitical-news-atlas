@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.png binary
+src/main/resources/web/vendor/** -diff linguist-vendored
+src/main/resources/web/data/** -diff linguist-generated
+*.jpg binary
