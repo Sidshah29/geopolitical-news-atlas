@@ -268,7 +268,7 @@ async function load() {
 }
 
 try {
-  const topology = await fetch("vendor/countries-110m.json").then((r) => r.json());
+  const topology = await fetch("vendor/countries.json").then((r) => r.json());
   land = topojson.feature(topology, topology.objects.countries).features;
   await load();
   new ResizeObserver(() => { drawMap(); drawTime(); }).observe($("#map"));

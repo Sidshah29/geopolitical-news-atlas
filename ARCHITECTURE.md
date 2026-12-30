@@ -56,6 +56,7 @@ graph LR
 | DuckDB | PostgreSQL | One analytical reader and writer, one file, nothing to run |
 | JDK HTTP server | Spring Boot | Four routes |
 | D3 on Natural Earth | A tile map | Country shapes and circles need no tiles, key or usage cap |
+| Survey of India boundary | Natural Earth's India | The map shows India as the Government of India does; neighbours are trimmed to that line, and `BoundaryTest` holds it there |
 
 ## Questions the first design left open
 

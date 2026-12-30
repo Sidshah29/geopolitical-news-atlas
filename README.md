@@ -59,6 +59,6 @@ Every step can be stopped and repeated; finished work is not done twice. The ser
 
 ## Sources
 
-[GDELT 2.0](https://www.gdeltproject.org/) (free with attribution), country table from [GeoNames](https://www.geonames.org/) (CC BY 4.0), shapes from [Natural Earth](https://www.naturalearthdata.com/), sentiment model [twitter-xlm-roberta-base-sentiment](https://huggingface.co/cardiffnlp/twitter-xlm-roberta-base-sentiment), evaluation sets [NewsMTSC](https://github.com/fhamborg/NewsMTSC) and [SentiNews](https://www.clarin.si/repository/xmlui/handle/11356/1110). Headlines belong to their publishers and link to them.
+[GDELT 2.0](https://www.gdeltproject.org/) (free with attribution), country table from [GeoNames](https://www.geonames.org/) (CC BY 4.0), shapes from [Natural Earth](https://www.naturalearthdata.com/) with India's boundary as published by the Survey of India, via [DataMeet](https://github.com/datameet/maps/tree/master/Country) (ODbL / CC BY-SA 2.5, which also covers `vendor/countries.json`), sentiment model [twitter-xlm-roberta-base-sentiment](https://huggingface.co/cardiffnlp/twitter-xlm-roberta-base-sentiment), evaluation sets [NewsMTSC](https://github.com/fhamborg/NewsMTSC) and [SentiNews](https://www.clarin.si/repository/xmlui/handle/11356/1110). Headlines belong to their publishers and link to them.
 
 MIT licence. By [Siddharth Shah](https://www.siddharthgshah.com).

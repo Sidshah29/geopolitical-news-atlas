@@ -13,7 +13,7 @@ svg{display:block;width:100%}
 #world{height:560px;touch-action:pan-y;cursor:grab}#time{height:120px;margin-top:.5rem}
 .sea{fill:var(--sea)}.country{stroke:var(--face);stroke-width:.5;cursor:pointer}
 .bubble{fill:var(--ink);fill-opacity:.16;stroke:var(--ink);stroke-width:1.25;pointer-events:none}
-.selected{stroke:var(--ink);stroke-width:2}
+.selected{stroke:var(--ink);stroke-width:1.25}
 .graticule{fill:none;stroke:var(--rule);stroke-width:.4}
 .controls{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
 .controls>div{display:flex}#range{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--ink-2)}
