@@ -92,21 +92,21 @@ A multilingual DistilBERT, the first plan, was compared once while choosing: AUC
 
 ## Correcting tone for the outlet
 
-`evaluate adjustment`, on 61,440 scored headlines from 8,925 outlets (an even sample: articles are scored in order of a hash) and, as a check, on GDELT's own dictionary tone for the bodies of all located articles.
+`evaluate adjustment`, on the headlines of all 416,380 located articles that are not reprints, from 13,483 outlets, and, as a check, on GDELT's own dictionary tone for the bodies of the same articles.
 
 | | Headline model | GDELT dictionary |
 | --- | --- | --- |
-| Articles | 61,440 | 416,380 |
-| Held-out variance explained, country means only | 3.5% | 7.5% |
-| Held-out variance explained, outlet and country effects (best penalties) | 6.7% | 14.4% |
-| Agreement between two halves of the world's outlets, plain average | 0.844 | 0.893 |
-| The same, country effects without outlet effects | 0.866 | 0.909 |
-| The same, corrected | 0.880 | 0.936 |
-| Random splits, of 20, on which the corrected figure beats both | 19 | 20 |
+| Articles | 416,380 | 416,380 |
+| Held-out variance explained, country means only | 3.9% | 7.5% |
+| Held-out variance explained, outlet and country effects (best penalties) | 9.9% | 14.4% |
+| Agreement between two halves of the world's outlets, plain average | 0.852 | 0.893 |
+| The same, country effects without outlet effects | 0.867 | 0.909 |
+| The same, corrected | 0.896 | 0.936 |
+| Random splits, of 20, on which the corrected figure beats both | 20 | 20 |
 
-Knowing the outlet nearly doubles what can be predicted about a held-out article, though most of a headline's tone remains its own. For agreement, the world's outlets are split at random into two halves and every country with enough articles is scored from each: a measure of the country, rather than of its reporters, should come out the same twice. The country penalty alone steadies thinly covered countries and brings part of the gain, so it is shown separately; the outlet effects add the rest.
+Knowing the outlet multiplies what can be predicted about a held-out article by two and a half, though most of a headline's tone remains its own. For agreement, the world's outlets are split at random into two halves and every country with enough articles is scored from each: a measure of the country, rather than of its reporters, should come out the same twice. The country penalty alone steadies thinly covered countries and brings part of the gain, so it is shown separately; the outlet effects add the rest.
 
-The penalties were chosen on held-out prediction for the headline model. Lighter ones (3 and 3), tried first, gave no gain in agreement on the headline sample (0.838 against 0.844 for the plain average).
+The penalties, 10 for outlets and 30 for countries, were chosen on held-out prediction for the headline model when an even sample of 61,440 headlines had been scored. On the full set a country penalty of 3 does as well (a difference of 0.0001), so they were left alone. Lighter ones (3 and 3), tried first, gave no gain in agreement on that sample (0.838 against 0.844 for the plain average).
 
 ## Not measured
 

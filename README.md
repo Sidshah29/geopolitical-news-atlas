@@ -1,6 +1,6 @@
 # Geopolitical News Atlas
 
-Which countries is the rest of the world writing about, in what tone, and over which stories? The atlas reads the [GDELT](https://www.gdeltproject.org/) global news feed in 60-odd languages, removes reprints, groups articles into stories across languages, reads the tone of each headline, and puts the result on a map.
+Which countries is the rest of the world writing about, in what tone, and over which stories? The atlas reads the [GDELT](https://www.gdeltproject.org/) global news feed in 60-odd languages, removes reprints, groups articles into stories across languages, reads the tone of each headline, and puts the result on a map. An independent project, designed in 2025.
 
 **[Open the atlas](https://sidshah29.github.io/geopolitical-news-atlas/)** · [Results](docs/RESULTS.md) · [Architecture](ARCHITECTURE.md)
 
@@ -26,7 +26,7 @@ The published atlas covers 1 to 14 May 2025, sampled every two hours: 606,260 ar
 - **A wire story printed by forty papers is one report.** Reprints are found without the text, which GDELT never publishes, from the spacing of the themes inside it. On near-certain reprints it finds 80% in English and 82% in translation.
 - **Only foreign coverage counts as attention.** Otherwise the map shows who has the largest press.
 - **Stories cross languages.** Mentions, not words, link a Turkish report to a Spanish one.
-- **Tone is corrected for who is writing.** A regression separates how a country is covered from how gloomy its coverers are. Two random halves of the world's outlets then agree better about a country (correlation 0.88 against 0.84 for plain averages).
+- **Tone is corrected for who is writing.** A regression separates how a country is covered from how gloomy its coverers are. Two random halves of the world's outlets then agree better about a country (correlation 0.90 against 0.85 for plain averages).
 - **Sweden is not that interesting.** GDELT's translation turns the Spanish *ante* ("before") into "suede", and its geocoder reads that as the French for Sweden. 14% of Spanish articles were tagged with Sweden until the atlas learned to ignore it, along with five similar cases.
 - **Choices are measured.** Those about places and stories were made on the first week and are reported on the second. What did not work is in the [results](docs/RESULTS.md) too.
 
@@ -43,7 +43,7 @@ That downloads six hours of the feed, serves the page on http://localhost:8080, 
 
 ```bash
 java -jar target/atlas.jar ingest --from 2025-05-01 --to 2025-05-15   # kept in data/, 2.3 GB with the evaluation's files
-java -jar target/atlas.jar score --limit 61440
+java -jar target/atlas.jar score
 java -jar target/atlas.jar evaluate reader phantoms focus homes reprints stories tone adjustment
 java -jar target/atlas.jar export
 ```
