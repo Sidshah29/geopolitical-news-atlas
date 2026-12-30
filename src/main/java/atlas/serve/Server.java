@@ -139,6 +139,7 @@ public final class Server {
         if (!exchange.getRequestMethod().equals("GET")) fail(exchange, 405, "Only GET is supported");
         else handler.handle(exchange);
       } catch (Exception e) {
+        if (e instanceof IOException && exchange.getResponseCode() >= 0) return; // the reader left before the end
         System.getLogger("atlas").log(System.Logger.Level.WARNING, exchange.getRequestURI().toString(), e);
         if (exchange.getResponseCode() < 0) fail(exchange, 500, "Internal error");
       }

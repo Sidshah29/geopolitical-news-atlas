@@ -29,6 +29,8 @@ public final class Atlas {
 
       Every command takes --data directory (default: data).""";
 
+  private static final int LIVE_HEADLINES = 4096;
+
   private Atlas() {}
 
   public static void main(String[] args) throws Exception {
@@ -89,6 +91,7 @@ public final class Atlas {
     }
   }
 
+  /** Live, the page opens as soon as there is a map; tone follows, a bounded batch of headlines each round. */
   private static void serve(Feed feed, Warehouse warehouse, Path data, int port, boolean live) throws Exception {
     var server = new Server(new Views(warehouse, live), port);
     if (!live) {
@@ -100,11 +103,14 @@ public final class Atlas {
     for (boolean started = false; ; Thread.sleep(Duration.ofMinutes(1))) {
       LocalDateTime newest = feed.latest(true); // the translated stream is always the later of the two
       if (newest.isAfter(feed.latest(false))) newest = feed.latest(false);
-      LocalDateTime from = newest.minusHours(started ? 2 : 24);
+      LocalDateTime from = newest.minusHours(started ? 2 : 6);
       int added = pipeline.run(Slice.range(from, newest.plus(Slice.CADENCE), Slice.CADENCE), System.out::println);
-      if (added > 0) score(warehouse, data, Long.MAX_VALUE);
       if (added > 0 || !started) server.refresh();
       if (!started) System.out.println("http://localhost:" + server.start());
+      if (added > 0 || !started) {
+        score(warehouse, data, LIVE_HEADLINES);
+        server.refresh();
+      }
       started = true;
     }
   }

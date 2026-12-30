@@ -36,10 +36,10 @@ Java 21 or later; the Maven wrapper fetches the rest.
 
 ```bash
 ./mvnw package                                                # tests included
-java -jar target/atlas.jar serve --live                       # the last 24 hours, then every 15 minutes
+java -jar target/atlas.jar serve --live                       # the last six hours, then every 15 minutes
 ```
 
-That downloads the last day of the feed and a 290 MB model, then serves on http://localhost:8080. To rebuild the published atlas and every number in the results:
+That downloads six hours of the feed, serves the page on http://localhost:8080, and fetches a 290 MB model to fill in the tone. Surges appear after three days. To rebuild the published atlas and every number in the results:
 
 ```bash
 java -jar target/atlas.jar ingest --from 2025-05-01 --to 2025-05-15   # kept in data/, 2.3 GB with the evaluation's files
