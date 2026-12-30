@@ -1,0 +1,38 @@
+{
+  "bos#Ireland" : {
+    "articles" : 1492,
+    "naming_it" : 92,
+    "share" : 0.0617,
+    "share_in_other_languages" : 0.003
+  },
+  "jpn#Thailand" : {
+    "articles" : 3080,
+    "naming_it" : 644,
+    "share" : 0.2091,
+    "share_in_other_languages" : 0.0059
+  },
+  "spa#Suede" : {
+    "articles" : 61763,
+    "naming_it" : 8693,
+    "share" : 0.1407,
+    "share_in_other_languages" : 0.0
+  },
+  "tha#Ireland" : {
+    "articles" : 1645,
+    "naming_it" : 130,
+    "share" : 0.079,
+    "share_in_other_languages" : 0.0029
+  },
+  "tha#South Africa" : {
+    "articles" : 1645,
+    "naming_it" : 61,
+    "share" : 0.0371,
+    "share_in_other_languages" : 0.0021
+  },
+  "urd#Mali" : {
+    "articles" : 1152,
+    "naming_it" : 48,
+    "share" : 0.0417,
+    "share_in_other_languages" : 0.0016
+  }
+}

@@ -1,54 +1,70 @@
 # Architecture
 
-## Design goals
-
-- Ingest at scale: handle 10K+ news events per day without manual intervention
-- Reproducibility: every visualisation traceable back to source events with sentence-level provenance
-- Multilingual from day one: sentiment and topic models that handle 8+ languages, not just English
-- Deploy on a budget: free-tier APIs and serverless hosting only — no enterprise infrastructure assumptions
-- Extensibility: same pipeline shape works for financial-news monitoring or AI-policy attention tracking
-
-## System diagram
+One Java process, one database file, no services. The same jar fetches, reads, clusters, scores, evaluates and serves.
 
 ```mermaid
-graph TD
-    A[GDELT 2.0 Event Database] -->|15-min cadence| B[Ingest Pipeline]
-    B --> C[DuckDB Raw Events Store]
-    C --> D[spaCy NER + Geocoding]
-    D --> E[HF Multilingual Sentiment]
-    D --> F[BERTopic Clustering]
-    E --> G[Enriched Events Table]
-    F --> G
-    G --> H[FastAPI Backend]
-    H --> I[MapLibre Frontend]
-    H --> J[Time-Series Dashboard]
+graph LR
+    G[GDELT 2.0 GKG<br/>English and translated] -->|virtual threads| R[Reader<br/>byte cursor]
+    R --> P[Reprints<br/>MinHash, LSH]
+    P --> S[Stories<br/>online clustering]
+    S --> D[(DuckDB)]
+    D --> T[Tone<br/>XLM-RoBERTa int8]
+    T --> D
+    D --> V[Views<br/>attention, surges, adjusted tone]
+    V --> W[HTTP server, SSE]
+    V --> X[Static export<br/>GitHub Pages]
 ```
 
-## Component breakdown
+| Package | Holds |
+| --- | --- |
+| `feed` | Slices of the feed, download, the tab-separated reader, GKG parsing |
+| `geo` | Country table, dividing an article between countries, placing outlets |
+| `story` | Reprint detection, story clustering, the primitive hash map both use |
+| `tone` | The Unigram tokenizer and the ONNX model |
+| `stats` | Outlet-adjusted tone, surges |
+| `store` | The DuckDB schema and queries |
+| `serve` | The two views the page needs, and the server |
+| `eval` | Every measurement in [docs/RESULTS.md](docs/RESULTS.md) |
 
-**Ingest pipeline.** Pulls from GDELT 2.0's English and translated event streams every 15 minutes. GDELT's GKG (Global Knowledge Graph) provides pre-extracted entities and themes, but we re-process for finer geocoding precision and to attach our own sentiment model.
+## The parts that needed thought
 
-**DuckDB raw store.** Chosen over PostgreSQL for analytical workloads on 10M+ event rows: zero infrastructure overhead, columnar storage, vectorised queries, and a single-file deployment that fits a free-tier serverless host. Schema is intentionally denormalised for read performance.
+**Reading.** GKG rows have 27 tab-separated columns and run to tens of kilobytes, of which the atlas needs about a fifth. `Rows` keeps the raw bytes, notes where the tabs are, and decodes only the columns it is asked for.
 
-**spaCy NER + geocoding.** spaCy's `en_core_web_lg` for English; `xx_sent_ud_sm` plus language-specific NER models for non-English streams. Entity-to-coordinate resolution via Nominatim with an LRU cache to stay under rate limits.
+**Order and recovery.** Slices are fetched and parsed in parallel and folded in time order, because reprints and stories depend on what came before. After each slice the rows are committed, then the clustering state is written to a checkpoint and moved into place. If the process dies between the two, the next run deletes the rows the checkpoint does not know about and repeats the slice. A test kills it at that point and compares the databases.
 
-**Multilingual sentiment.** `cardiffnlp/twitter-xlm-roberta-base-sentiment` as the base model — handles 8 languages out of the box and is small enough to run on free-tier inference. Optional fine-tune on a labelled news-sentiment subset if performance gaps are observed.
+**Reprints.** GDELT never publishes article text, so the usual text fingerprints are impossible. It does publish the character offset of every theme it finds. The sequence of themes, with the gaps between them, is as good as a fingerprint: it survives a new headline and a different menu around the story. Shingles of that sequence are MinHashed and looked up in 12 bands of 4 rows.
 
-**Topic clustering.** BERTopic with sentence-transformers embeddings (`paraphrase-multilingual-MiniLM-L12-v2`), HDBSCAN clustering, c-TF-IDF for topic representation. Clusters are stable across daily ingest windows via incremental fitting.
+**Stories.** Articles join the most similar open story or start one. GDELT names people, places and organisations in English whatever the source language, so those mentions can match a Turkish report to a Spanish one. Headline words cannot, and must not count against a match across languages, so they are a separate term that only ever adds. An article that mentions almost nothing would match any story about its one country perfectly; a damping constant in the norm makes it bring evidence first. Term frequencies fade with the same 48 hours as the stories.
 
-**FastAPI backend.** REST + WebSocket endpoints. WebSocket layer pushes new event clusters to the frontend in near-real-time as ingest runs.
+**Tone.** One 8-bit model reads all languages in process through ONNX Runtime. Its SentencePiece Unigram tokenizer is reimplemented in about a hundred lines and checked against the reference on 155 real headlines in the test suite.
 
-**Frontend.** MapLibre for the geographic view (open-source, no Mapbox dependency). Choropleth + bubble overlays for attention concentration and sentiment polarity respectively. Time-series view uses Plotly.
+**Whose tone?** Some papers are gloomy about everything, and each country is covered by its own mix of papers. `AdjustedTone` fits outlet effects and country effects together by ridge regression, solved with conjugate gradients so that the matrix is never formed. Intervals resample whole outlets, since a hundred articles from one newsroom are not a hundred opinions.
 
-## Key design decisions
+**Attention.** Domestic coverage says how large a country's press is, so the map counts only outlets based elsewhere, each story text once, and splits an article between the countries it mentions. Outlets are placed by national domain, or by the country they write about most.
 
-- **DuckDB over PostgreSQL.** Analytical workload with read-heavy access patterns and no concurrent-write needs from multiple services. DuckDB's single-file model also fits Vercel/Railway deploy constraints.
-- **GDELT 2.0 over Reuters/AP direct.** GDELT aggregates from 200+ sources and is genuinely free; direct Reuters API access starts at $50K+/year. Trade-off: GDELT's processing latency averages 15 minutes, which is acceptable for the use case.
-- **BERTopic over LDA.** Embedding-based topic models handle multilingual content far better than bag-of-words approaches, and BERTopic's incremental fitting matches our ingest cadence.
-- **MapLibre over Mapbox.** Mapbox's free tier is generous but caps at 50K map loads/month. MapLibre is fully open-source with no usage caps.
+**Surges.** A country's share of the day's foreign reports is set against its share of all earlier days. The number shown is not the ratio but the lower end of its 95% interval under a gamma-Poisson model, so three articles about a small island do not outrank a war.
 
-## Open questions
+## Decisions
 
-- Cross-lingual topic deduplication: when the same story breaks in 6 languages simultaneously, current clustering treats them as separate topics. Investigating cross-lingual sentence embeddings to merge.
-- Sentiment ground-truth for evaluation: no public multilingual news-sentiment benchmark exists at the scale we need. Considering crowdsourced annotation on a 1K-event holdout set.
-- Geocoding ambiguity: "Cambridge" appears in events as Cambridge UK, Cambridge MA, and Cambridge ON with no easy disambiguation. Currently uses event co-mention context as a tie-breaker; precision is roughly 85%.
+| Choice | Instead of | Because |
+| --- | --- | --- |
+| Java 21 | Python | The work is a long-running stream with shared state; threads, records and one jar suit it |
+| GKG feed | GDELT event table | It carries headlines, languages, offsets and names; the event table is kept for evaluation |
+| GDELT's entities | Running NER again | The text is not published, so there is nothing to run it on |
+| Online clustering | Topic model | Stories have to exist fifteen minutes after they break, and topics are not stories |
+| XLM-RoBERTa | DistilBERT | Better on both labelled sets, by a wide margin outside English |
+| DuckDB | PostgreSQL | One analytical reader and writer, one file, nothing to run |
+| JDK HTTP server | Spring Boot | Four routes |
+| D3 on Natural Earth | A tile map | Country shapes and circles need no tiles, key or usage cap |
+
+## Questions the first design left open
+
+**Does one story in six languages become six stories?** It did with headline words. Matching on mentions brings some of it together; how much is measured in the results, and it is still the weakest part.
+
+**Is there ground truth for sentiment?** Two public sets fit: NewsMTSC (English news, sentences) and SentiNews (Slovenian news, sentences). The second is a fair test, since the model was tuned on tweets, none of them Slovenian.
+
+**Which Cambridge?** GDELT resolves towns before the data reaches the atlas, and the atlas works at country level, where the question becomes which country an article is about. That is measured against headlines that name exactly one.
+
+## Reuse
+
+Nothing after the reader knows about geopolitics. Another feed needs an `Article` with a time, an outlet, a headline and a list of mentions.

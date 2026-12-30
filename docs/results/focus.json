@@ -1,0 +1,34 @@
+{
+  "cases_week1" : 5594,
+  "cases_week2" : 6684,
+  "accuracy" : {
+    "first mention" : {
+      "week1" : 0.7206,
+      "week2" : 0.7039
+    },
+    "most mentions" : {
+      "week1" : 0.7224,
+      "week2" : 0.705
+    },
+    "half-life 200" : {
+      "week1" : 0.695,
+      "week2" : 0.6653
+    },
+    "half-life 400" : {
+      "week1" : 0.7167,
+      "week2" : 0.6955
+    },
+    "half-life 800" : {
+      "week1" : 0.7267,
+      "week2" : 0.7071
+    },
+    "half-life 1600" : {
+      "week1" : 0.7243,
+      "week2" : 0.7087
+    },
+    "half-life 3200" : {
+      "week1" : 0.7186,
+      "week2" : 0.7083
+    }
+  }
+}

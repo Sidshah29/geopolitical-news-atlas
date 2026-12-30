@@ -1,0 +1,48 @@
+{
+  "model" : {
+    "articles" : 61440,
+    "outlets" : 8925,
+    "held_out_r2" : {
+      "country means only" : 0.0346,
+      "outlet ridge 1, country ridge 3" : 0.0247,
+      "outlet ridge 1, country ridge 30" : 0.0244,
+      "outlet ridge 3, country ridge 3" : 0.0541,
+      "outlet ridge 3, country ridge 30" : 0.0543,
+      "outlet ridge 10, country ridge 3" : 0.0664,
+      "outlet ridge 10, country ridge 30" : 0.067,
+      "outlet ridge 30, country ridge 3" : 0.0619,
+      "outlet ridge 30, country ridge 30" : 0.0626
+    },
+    "split_half" : {
+      "repeats" : 20,
+      "countries" : 65.0,
+      "plain_mean_agreement" : 0.8438,
+      "country_effects_only_agreement" : 0.8657,
+      "adjusted_agreement" : 0.8804,
+      "repeats_where_adjusted_beats_both" : 19
+    }
+  },
+  "gdelt" : {
+    "articles" : 416380,
+    "outlets" : 13483,
+    "held_out_r2" : {
+      "country means only" : 0.0751,
+      "outlet ridge 1, country ridge 3" : 0.1415,
+      "outlet ridge 1, country ridge 30" : 0.1413,
+      "outlet ridge 3, country ridge 3" : 0.1441,
+      "outlet ridge 3, country ridge 30" : 0.1439,
+      "outlet ridge 10, country ridge 3" : 0.1421,
+      "outlet ridge 10, country ridge 30" : 0.142,
+      "outlet ridge 30, country ridge 3" : 0.1337,
+      "outlet ridge 30, country ridge 30" : 0.1336
+    },
+    "split_half" : {
+      "repeats" : 20,
+      "countries" : 131.0,
+      "plain_mean_agreement" : 0.8935,
+      "country_effects_only_agreement" : 0.9095,
+      "adjusted_agreement" : 0.9364,
+      "repeats_where_adjusted_beats_both" : 20
+    }
+  }
+}

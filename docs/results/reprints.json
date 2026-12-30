@@ -1,0 +1,12 @@
+{
+  "articles" : 606260,
+  "distinct_texts" : 541188,
+  "reprint_share" : 0.1073,
+  "certain_pairs_english" : 5711,
+  "found_english" : 0.799,
+  "certain_pairs_translated" : 3303,
+  "found_translated" : 0.8244,
+  "detected_pairs" : 28672,
+  "with_identical_headline" : 0.6123,
+  "with_half_the_words_shared" : 0.9011
+}

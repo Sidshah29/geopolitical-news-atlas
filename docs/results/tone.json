@@ -1,0 +1,18 @@
+{
+  "english_news" : {
+    "sentences" : 725,
+    "auc_positive_vs_negative" : 0.8691,
+    "macro_f1" : 0.5968,
+    "accuracy" : 0.6152,
+    "commonest_class" : 0.3972,
+    "sentences_per_s" : 46.0
+  },
+  "slovenian_news" : {
+    "sentences" : 2980,
+    "auc_positive_vs_negative" : 0.8096,
+    "macro_f1" : 0.4547,
+    "accuracy" : 0.551,
+    "commonest_class" : 0.5651,
+    "sentences_per_s" : 51.0
+  }
+}
